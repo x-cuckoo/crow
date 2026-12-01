@@ -84,11 +84,11 @@ function discoverSkills() {
 
 function parseArgs(argv) {
   const options = {
-    action: "install",
+    action: "",
     agents: [],
     mode: "",
     skills: [],
-    onExists: "replace",
+    onExists: "",
     dryRun: false,
     yes: false,
   };
@@ -98,18 +98,21 @@ function parseArgs(argv) {
     switch (arg) {
       case "--action":
         options.action = argv[++i] ?? "";
+        if (!options.action) die("--action requires a value");
         break;
       case "--agents":
         options.agents = parseCsv(argv[++i] ?? "");
         break;
       case "--mode":
         options.mode = argv[++i] ?? "";
+        if (!options.mode) die("--mode requires a value");
         break;
       case "--skills":
         options.skills = parseCsv(argv[++i] ?? "");
         break;
       case "--on-exists":
         options.onExists = argv[++i] ?? "";
+        if (!options.onExists) die("--on-exists requires a value");
         break;
       case "--dry-run":
         options.dryRun = true;
@@ -129,20 +132,26 @@ function parseArgs(argv) {
   return options;
 }
 
-function validateOptions(options, skills) {
-  if (!["install", "remove"].includes(options.action)) {
+function validateOptions(options, skills, { allowEmpty = false } = {}) {
+  if (options.action && !["install", "remove"].includes(options.action)) {
+    die("--action must be install or remove");
+  }
+  if (!allowEmpty && !options.action) {
     die("--action must be install or remove");
   }
   if (options.mode && !["copy", "symlink"].includes(options.mode)) {
     die("--mode must be copy or symlink");
   }
-  if (!["replace", "skip"].includes(options.onExists)) {
+  if (options.onExists && !["replace", "skip"].includes(options.onExists)) {
+    die("--on-exists must be replace or skip");
+  }
+  if (!allowEmpty && options.action === "install" && !options.onExists) {
     die("--on-exists must be replace or skip");
   }
   if (options.action === "remove" && options.mode) {
     die("--mode is only valid for --action install");
   }
-  if (options.action === "remove" && options.onExists !== "replace") {
+  if (options.action === "remove" && options.onExists) {
     die("--on-exists is only valid for --action install");
   }
   for (const agent of options.agents) {
@@ -158,15 +167,19 @@ async function chooseInteractively(options, skills) {
   p.intro("Crow Skill Installer");
 
   if (!options.action) {
-    const action = await p.select({
-      message: "Select action",
-      options: [
-        { value: "install", label: "Install", hint: "copy or symlink skills into agent directories" },
-        { value: "remove", label: "Remove", hint: "delete installed skills from agent directories" },
-      ],
-    });
-    if (p.isCancel(action)) process.exit(1);
-    options.action = action;
+    if (options.mode || options.onExists) {
+      options.action = "install";
+    } else {
+      const action = await p.select({
+        message: "Select action",
+        options: [
+          { value: "install", label: "Install", hint: "copy or symlink skills into agent directories" },
+          { value: "remove", label: "Remove", hint: "delete installed skills from agent directories" },
+        ],
+      });
+      if (p.isCancel(action)) process.exit(1);
+      options.action = action;
+    }
   }
 
   if (options.agents.length === 0) {
@@ -208,7 +221,7 @@ async function chooseInteractively(options, skills) {
 
   if (options.skills.length === 0) {
     const skillNames = await p.multiselect({
-      message: "Select skills to install",
+      message: `Select skills to ${options.action}`,
       initialValues: skills.map((skill) => skill.name),
       options: skills.map((skill) => ({
         value: skill.name,
@@ -314,19 +327,21 @@ async function main() {
   const skills = discoverSkills();
   const options = parseArgs(process.argv.slice(2));
 
-  if (options.skills.length === 0) options.skills = skills.map((skill) => skill.name);
+  validateOptions(options, skills, { allowEmpty: true });
 
-  validateOptions(options, skills);
+  if (options.yes) {
+    if (!options.action) options.action = "install";
+    if (options.action === "install" && !options.onExists) options.onExists = "replace";
+    if (options.skills.length === 0) options.skills = skills.map((skill) => skill.name);
 
-  if (options.yes && options.agents.length === 0) {
-    die("--yes requires at least one agent via --agents");
-  }
+    if (options.agents.length === 0) {
+      die("--yes requires at least one agent via --agents");
+    }
 
-  if (options.yes && options.action === "install" && !options.mode) {
-    die("--yes requires --mode when --action install");
-  }
-
-  if (!options.yes) {
+    if (options.action === "install" && !options.mode) {
+      die("--yes requires --mode when --action install");
+    }
+  } else {
     await chooseInteractively(options, skills);
   }
 
