@@ -13,17 +13,18 @@ const SKILLS_ROOT = path.join(REPO_ROOT, "skills");
 const AGENTS = {
   claude: path.join(os.homedir(), ".claude", "skills"),
   codex: path.join(os.homedir(), ".codex", "skills"),
+  antigravity: path.join(os.homedir(), ".gemini", "config", "skills"),
 };
 
 function printHelp() {
   console.log(`Usage:
   npm run install:skills
-  node ./scripts/install-skills.mjs --action install --agents claude,codex --mode symlink
+  node ./scripts/install-skills.mjs --action install --agents claude,codex,antigravity --mode symlink
   node ./scripts/install-skills.mjs --action remove --agents claude --skills skill-a,skill-b
 
 Options:
   --action       Action to run: install | remove (default: install)
-  --agents       Comma-separated targets: claude,codex
+  --agents       Comma-separated targets: claude,codex,antigravity
   --mode         Install mode for install action: copy | symlink
   --skills       Comma-separated skill names from SKILL.md frontmatter
   --on-exists    For install action: replace | skip (default: replace)
@@ -188,6 +189,7 @@ async function chooseInteractively(options, skills) {
       options: [
         { value: "claude", label: "Claude" },
         { value: "codex", label: "Codex" },
+        { value: "antigravity", label: "Antigravity" },
       ],
       required: true,
     });
