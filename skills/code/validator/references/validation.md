@@ -4,7 +4,7 @@ Read `references/behaviors/test-evidence.md` in `crow-code-executor` for the sha
 
 ## What to run
 
-- Execute only the approved scenarios and setup.
+- Execute auto-allowed checks (cheap static checks and targeted existing local unit tests) and, for gated checks, only the approved scenarios and setup.
 - Reuse completed validation while the relevant behavior, dependencies, environment, and tested assumptions remain unchanged. Before repeating or broadening it, name the change, failure, or unresolved concern that invalidates or exceeds the existing evidence, then check only the affected claims. Comment, formatting, and lint-suppression edits normally need only targeted static checks unless their effects can change behavior or test semantics. Honor explicit verification requests and required project checks.
 - Prefer the cheapest targeted lint, type, test, or runtime check near the changed surface.
 - For bugs, reproduce the failure before claiming the fix; for refactors, compare behavior before and after when feasible.

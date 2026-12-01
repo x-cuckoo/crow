@@ -1,17 +1,22 @@
-# Code Review
+# Code Review Criteria
 
 Apply the checks relevant to the agreed scope and changed behavior.
 
-- Check scope: every changed line should be necessary for the agreed task. Flag unapproved defensive behavior or restrictions, even if beneficial, alongside unrelated refactors, formatting churn, debug code, temporary files, secrets, or generated noise.
-- Check behavior: verify the full path. For stateful behavior, check ownership and the set/read/clear lifecycle, including repeated entry, stale data, and source-specific state.
-- Check replacement contracts: verify only agreed behavior changed, including data transforms and wrappers; completion and errors reach downstream callers; retries, side effects, observability, and user-visible output remain consistent with the plan.
-- Check collaborative readability as the primary design criterion after correctness and explicit constraints: can collaborators understand the behavior without the author's conversation context? Weigh reading volume, logic density, navigation, and retained state together; flag needless verbosity, excessive compression, or fragmentation with concrete examples, while preserving useful explanatory structure.
-- Check abstraction and boundaries: each layer should own coherent rules or design decisions and reduce caller knowledge or change cost. Include call order, state assumptions, and failure behavior in interface cost. Flag compressed coupling, pass-through layers, unsupported extension points, and abstraction for appearance.
-- Check splitting and cohesion: follow project limits. Base split-or-keep findings on concrete comprehension or change costs, such as hidden dependencies, mixed responsibilities, or fragmented state and flow. Length, execution phases, or structural preference alone do not establish a defect; flag unrelated legacy cleanup.
-- Check reuse: prefer supported mature libraries when they improve total quality, but reject dependencies whose compatibility, maintenance, size, or supply-chain cost exceeds their benefit.
-- Check repository and deployment ownership: reject unapproved imports, runtime paths, install-time coupling, or asset reads from sibling checkouts, reference repositories, and user-specific absolute paths. Every dependency must resolve from the supported package, repository, build, and deployment environment.
-- Check impact and compatibility: keep changes within intended scenarios and preserve APIs, data shapes, migrations, flags, old clients, historical data, and existing behavior unless explicitly changed.
-- Check risk: inspect boundaries, permissions, data, rollback, privacy, external contracts, and operational failure modes.
-- Check maintainability and naming: complexity, duplication, comments, abstractions, and changed names should fit local style. At the usage site, can readers understand what a symbol represents or does and its purpose without tracing its implementation? Identify the missing meaning in vague names, and flag redundant context or elaborate wording that adds no information. Judge names within their scope, not by length alone. Boolean meaning should be clear in context; respect established API names and project conventions, and flag ambiguous conditions, double negatives, multi-purpose values, or positional modes.
-- Check variable semantics: type compatibility is insufficient; assigned values must fit the variable's named role and scope. Flag hidden second meanings or implicit sentinel states introduced only to minimize code or diff size.
-- Check disclosure: sanitize command evidence and final summaries; do not expose secrets, credentials, private URLs, or sensitive identifiers unless the exact value is required and safe to share.
+## Scope & Contracts
+- **Strict scope**: every changed line must trace to the agreed task. Flag unapproved defensive guards or restrictions (even if well-intentioned), unrelated refactors, formatting churn, debug code, temporary files, secrets, or generated noise.
+- **Replacement contracts**: when a dependency or pipeline stage is replaced, verify only agreed behavior changed — including transforms/wrappers, downstream propagation of completion and errors, retries, side effects, observability, and user-visible output.
+- **Impact & compatibility**: keep changes within intended scenarios; verify APIs, data shapes, migrations, flags, old clients, historical data, and existing behavior stay intact unless explicitly changed.
+
+## Behavior & Risk
+- **Full path & state lifecycle**: verify the full execution path. For stateful behavior, check ownership and the set/read/clear lifecycle, including repeated entry, stale data, and source-specific state.
+- **Risk boundaries**: inspect trust boundaries, permissions, data integrity, rollback safety, privacy, external contracts, and operational failure modes.
+
+## Readability, Structure & Semantics
+- **Collaborative readability**: primary design criterion after correctness and explicit constraints — can collaborators understand the code without conversation context? Flag needless verbosity, dense compression, or fragmented flow with concrete examples while preserving helpful explanatory structure.
+- **Abstraction & splitting**: follow project size and linter limits. Each layer should own coherent rules or design decisions and lower caller knowledge or change cost (counting call order, state assumptions, and failure behavior). Flag compressed coupling, pass-through layers, unsupported extension points, and unrelated legacy cleanup; otherwise do not flag length or execution-phase grouping without concrete comprehension or change cost.
+- **Naming & variable semantics**: symbols should be clear at the usage site without tracing implementations; flag vague names, redundant filler, ambiguous booleans, double negatives, and positional modes. Type compatibility alone is insufficient — flag assigned values that overload a variable with a hidden second meaning or implicit sentinel state.
+
+## Dependencies, Ownership & Disclosure
+- **Reuse cost**: prefer supported mature libraries when they improve total quality; reject dependencies whose compatibility, maintenance, size, or supply-chain cost outweighs the benefit.
+- **Repository & deployment ownership**: reject unapproved imports, runtime paths, install-time coupling, or asset reads from sibling checkouts, reference repos, or user-specific absolute paths.
+- **Safe disclosure**: sanitize command evidence and final summaries; never expose secrets, credentials, private URLs, or sensitive identifiers unless exact values are required and safe to share.

@@ -4,11 +4,11 @@ Use this when adding, changing, or choosing tests or verification. A test is wor
 
 ## Approval Gate
 
-- Before creating, changing, selecting for execution, or running a behavioral test or starting its runtime environment, present a test plan and obtain explicit user approval. An approved implementation plan containing the complete test plan satisfies this gate.
-- Without approval, only inspect tests and environments. If runtime validation was explicitly skipped, perform the agreed static review and report the gap instead of proposing it again.
+- **Auto-run allowed without extra approval**: cheap, isolated, side-effect-free static checks (diff, typecheck, lint, format) and targeted existing local unit tests matching the changed surface — unless the user explicitly skipped runtime validation.
+- **Approval required**: before creating or modifying behavioral tests, running integration/E2E/browser suites, starting runtime services or containers, or running tests with external dependencies, shared state, or side effects, present a test plan and obtain explicit user approval. An approved implementation plan containing the complete test plan satisfies this gate.
+- Without required approval, only inspect tests and environments. If runtime validation was explicitly skipped, perform the agreed static review and report the gap instead of proposing it again.
 - Keep the plan proportional to risk: claim, setup and command, expected observable, and evidence boundary; expand dependency, data isolation, side-effect, cleanup, deadline, and retry details only where material.
 - Re-submit the plan when scenarios, test level, dependency, data scope, mutation behavior, expected observable, or cleanup changes. A command-path correction that preserves the approved claim and setup may proceed.
-- Cheap side-effect-free static checks such as diff checks, type checks, lint, and formatting do not require this approval.
 
 ## Evidence Design
 
